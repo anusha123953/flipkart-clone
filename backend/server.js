@@ -21,6 +21,7 @@ app.get("/", (req, res) => {
 
 // Product routes
 app.use("/api/products", require("./routes/productRoutes"));
+app.use("/api/auth", require("./routes/authRoutes"));
 
 // Connect MongoDB and start server
 const startServer = async () => {

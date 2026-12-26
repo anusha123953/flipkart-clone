@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flipkart Clone | Online Shopping</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">Flipkart <span>Plus ✨</span></div>
+
+        <input type="text" id="searchInput" placeholder="Search for products, brands and more">
+
+        <nav>
+            <a href="login.html">Login</a>
+            <a href="cart.html">🛒 Cart</a>
+        </nav>
+    </header>
+
+    <section class="categories">
+        <div>📱<p>Mobiles</p></div>
+        <div>💻<p>Electronics</p></div>
+        <div>👕<p>Fashion</p></div>
+        <div>🛋️<p>Home</p></div>
+        <div>📺<p>Appliances</p></div>
+        <div>🧸<p>Toys</p></div>
+        <div>🛒<p>Grocery</p></div>
+    </section>
+
+    <section class="banner">
+        <h1>Big Shopping Days Are Here!</h1>
+        <p>Discover amazing products at amazing prices.</p>
+        <button onclick="document.getElementById('products').scrollIntoView()">
+            Shop Now
+        </button>
+    </section>
+
+    <main>
+        <h2>Best Deals For You</h2>
+        <section id="products" class="product-container">
+            <p>Loading products...</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Flipkart Clone | Built for learning purposes</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<<<<<<< HEAD
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shopkart | Online Shopping</title>
@@ -25,5 +26,560 @@
 
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
+=======
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flipkart Clone - Home</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f3f6;
+    color: #212121;
+}
+
+header {
+    background: #2874f0;
+    color: white;
+    padding: 14px 5%;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.search {
+    flex: 1;
+    max-width: 550px;
+    display: flex;
+}
+
+.search input {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    outline: none;
+}
+
+.search button {
+    padding: 12px 20px;
+    border: none;
+    cursor: pointer;
+    background: #ffe500;
+}
+
+.actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.actions button {
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.categories {
+    background: white;
+    padding: 22px;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.category {
+    cursor: pointer;
+    font-weight: bold;
+    color: #2874f0;
+}
+
+.category:hover {
+    color: #fb641b;
+}
+
+.banner {
+    margin: 15px;
+    padding: 35px;
+    background: #dceaff;
+    text-align: center;
+}
+
+.banner h1 {
+    color: #2874f0;
+    margin-bottom: 10px;
+}
+
+.section {
+    background: white;
+    padding: 20px;
+    margin: 15px;
+}
+
+.section h2 {
+    margin-bottom: 20px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 20px;
+}
+
+.product {
+    border: 1px solid #eee;
+    padding: 15px;
+    text-align: center;
+    border-radius: 5px;
+    transition: 0.2s;
+}
+
+.product:hover {
+    box-shadow: 0 3px 12px #ccc;
+    transform: translateY(-3px);
+}
+
+.product img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
+.product h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.price {
+    color: #388e3c;
+    font-weight: bold;
+    margin: 10px;
+}
+
+.product button {
+    background: #fb641b;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.product button:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+
+#message {
+    padding: 15px;
+    text-align: center;
+}
+
+footer {
+    background: #172337;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 30px;
+}
+
+@media(max-width: 600px) {
+    header {
+        justify-content: center;
+    }
+
+    .search {
+        order: 3;
+        flex-basis: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Flipkart</div>
+
+    <div class="search">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search for products..."
+            oninput="searchProducts()"
+        >
+        <button onclick="searchProducts()">Search</button>
+    </div>
+
+    <div class="actions">
+        <button onclick="showCart()">
+            Cart (<span id="cartCount">0</span>)
+        </button>
+
+        <button onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<div class="categories">
+    <span class="category" onclick="filterCategory('All')">All</span>
+    <span class="category" onclick="filterCategory('Electronics')">Electronics</span>
+    <span class="category" onclick="filterCategory('Fashion')">Fashion</span>
+    <span class="category" onclick="filterCategory('Mobiles')">Mobiles</span>
+    <span class="category" onclick="filterCategory('Home')">Home</span>
+    <span class="category" onclick="filterCategory('Appliances')">Appliances</span>
+    <span class="category" onclick="filterCategory('Laptops')">Laptops</span>
+</div>
+
+<div class="banner">
+    <h1>Welcome to Flipkart!</h1>
+    <p>Big savings. Great products. Happy shopping.</p>
+</div>
+
+<section class="section">
+    <h2>Explore Products</h2>
+
+    <p id="message">Loading products...</p>
+
+    <div class="products" id="productContainer"></div>
+</section>
+
+<footer>
+    <p>Flipkart Clone | Built with HTML, CSS, JavaScript, Node.js and MongoDB</p>
+</footer>
+
+<script>
+
+// ====================================
+// CONFIGURATION
+// ====================================
+
+const API_URL = "http://localhost:5000/api/products";
+
+const token = localStorage.getItem("token");
+
+let allProducts = [];
+let activeCategory = "All";
+
+let cart;
+
+try {
+    cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+    if (!Array.isArray(cart)) {
+        cart = [];
+    }
+} catch (error) {
+    cart = [];
+}
+
+// ====================================
+// AUTHENTICATION
+// ====================================
+
+function logout() {
+    localStorage.removeItem("token");
+
+    window.location.href = "login.html";
+}
+
+// ====================================
+// LOAD PRODUCTS FROM MONGODB
+// ====================================
+
+async function loadProducts() {
+
+    const message = document.getElementById("message");
+
+    message.textContent = "Loading products...";
+
+    try {
+
+        // GET products from backend.
+        // This endpoint is public, so JWT is not required.
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error(
+                "Could not load products. Status: " + response.status
+            );
+        }
+
+        const data = await response.json();
+
+        allProducts = Array.isArray(data)
+            ? data
+            : data.products || [];
+
+        displayProducts(allProducts);
+
+        message.textContent = allProducts.length
+            ? ""
+            : "No products available.";
+
+    } catch (error) {
+
+        console.error("Product loading error:", error);
+
+        message.textContent =
+            "Unable to load products. Please check your backend server.";
+
+    }
+}
+
+// ====================================
+// DISPLAY PRODUCTS
+// ====================================
+
+function displayProducts(products) {
+
+    const container = document.getElementById("productContainer");
+
+    container.innerHTML = "";
+
+    if (products.length === 0) {
+
+        container.innerHTML = "<p>No products found.</p>";
+
+        return;
+    }
+
+    products.forEach(product => {
+
+        const card = document.createElement("div");
+
+        card.className = "product";
+
+        // Product image
+
+        const image = document.createElement("img");
+
+        image.src = product.image ||
+            "https://placehold.co/300x200?text=Product";
+
+        image.alt = product.name || "Product";
+
+        image.onerror = () => {
+            image.onerror = null;
+            image.src = "https://placehold.co/300x200?text=Product";
+        };
+
+        // Product name
+
+        const name = document.createElement("h3");
+
+        name.textContent = product.name || "Unnamed Product";
+
+        // Product description
+
+        const description = document.createElement("p");
+
+        description.textContent = product.description || "";
+
+        // Product price
+
+        const price = document.createElement("p");
+
+        price.className = "price";
+
+        price.textContent =
+            "₹" + Number(product.price).toLocaleString("en-IN");
+
+        // Add to cart button
+
+        const button = document.createElement("button");
+
+        button.textContent =
+            Number(product.stock) <= 0
+                ? "Out of Stock"
+                : "Add to Cart";
+
+        button.disabled = Number(product.stock) <= 0;
+
+        button.onclick = () => addToCart(product);
+
+        card.append(
+            image,
+            name,
+            description,
+            price,
+            button
+        );
+
+        container.appendChild(card);
+
+    });
+}
+
+// ====================================
+// SEARCH PRODUCTS
+// ====================================
+
+function searchProducts() {
+
+    const query = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
+
+    const filtered = allProducts.filter(product => {
+
+        const matchesSearch =
+            (product.name || "").toLowerCase().includes(query) ||
+            (product.category || "").toLowerCase().includes(query);
+
+        const matchesCategory =
+            activeCategory === "All" ||
+            (product.category || "").toLowerCase() ===
+                activeCategory.toLowerCase();
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+    displayProducts(filtered);
+}
+
+// ====================================
+// FILTER PRODUCTS BY CATEGORY
+// ====================================
+
+function filterCategory(category) {
+
+    activeCategory = category;
+
+    searchProducts();
+
+}
+
+// ====================================
+// ADD PRODUCTS TO CART
+// ====================================
+
+function addToCart(product) {
+
+    const existingProduct = cart.find(item =>
+        item._id === product._id
+    );
+
+    if (existingProduct) {
+
+        const currentQuantity =
+            Number(existingProduct.quantity) || 1;
+
+        if (currentQuantity >= Number(product.stock)) {
+            alert("Maximum available stock reached!");
+            return;
+        }
+
+        existingProduct.quantity = currentQuantity + 1;
+
+    } else {
+
+        cart.push({
+            ...product,
+            quantity: 1
+        });
+
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    updateCartCount();
+
+    alert(product.name + " added to cart!");
+
+}
+
+// ====================================
+// UPDATE CART COUNT
+// ====================================
+
+function updateCartCount() {
+
+    const count = cart.reduce((total, item) => {
+
+        return total + (Number(item.quantity) || 1);
+
+    }, 0);
+
+    document.getElementById("cartCount").textContent = count;
+
+}
+
+// ====================================
+// SHOW CART
+// ====================================
+
+function showCart() {
+
+    if (cart.length === 0) {
+
+        alert("Your cart is empty!");
+
+        return;
+    }
+
+    let total = 0;
+
+    let cartDetails = "YOUR FLIPKART CART\n\n";
+
+    cart.forEach(item => {
+
+        const quantity = Number(item.quantity) || 1;
+
+        const subtotal = Number(item.price) * quantity;
+
+        total += subtotal;
+
+        cartDetails +=
+            item.name +
+            "\nQuantity: " + quantity +
+            "\nPrice: ₹" + Number(item.price).toLocaleString("en-IN") +
+            "\nSubtotal: ₹" + subtotal.toLocaleString("en-IN") +
+            "\n\n";
+
+    });
+
+    cartDetails +=
+        "TOTAL: ₹" + total.toLocaleString("en-IN");
+
+    alert(cartDetails);
+
+}
+
+// ====================================
+// START APPLICATION
+// ====================================
+
+updateCartCount();
+
+if (!token) {
+
+    window.location.href = "login.html";
+
+} else {
+
+    loadProducts();
+
+}
+
+</script>
+
+>>>>>>> 841654c (Day 82: Update Flipkart clone authentication)
 </body>
 </html>

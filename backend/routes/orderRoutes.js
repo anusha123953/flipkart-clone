@@ -1,4 +1,3 @@
-
 const express = require("express");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
@@ -8,71 +7,84 @@ const router = express.Router();
 
 // PLACE ORDER
 router.post("/", protect, async (req, res) => {
-  try {
-    const { items } = req.body;
+    try {
+        const { items } = req.body;
 
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ message: "Cart is empty" });
-    }
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({
+                message: "Cart is empty"
+            });
+        }
 
-    let totalAmount = 0;
-    const orderItems = [];
+        let totalAmount = 0;
+        const orderItems = [];
 
-    for (const item of items) {
-      const quantity = Number(item.quantity);
+        for (const item of items) {
+            const quantity = Number(item.quantity);
 
-      if (!Number.isInteger(quantity) || quantity < 1) {
-        return res.status(400).json({ message: "Invalid quantity" });
-      }
+            if (!Number.isInteger(quantity) || quantity < 1) {
+                return res.status(400).json({
+                    message: "Invalid quantity"
+                });
+            }
 
-      const product = await Product.findById(item.productId);
+            const product = await Product.findById(item.productId);
 
-      if (!product || product.stock < quantity) {
-        return res.status(400).json({
-          message: "Product unavailable or insufficient stock"
+            if (!product || product.stock < quantity) {
+                return res.status(400).json({
+                    message: "Product unavailable or insufficient stock"
+                });
+            }
+
+            totalAmount += product.price * quantity;
+
+            orderItems.push({
+                product: product._id,
+                quantity: quantity
+            });
+        }
+
+        const order = await Order.create({
+            user: req.user.id,
+            items: orderItems,
+            totalAmount: totalAmount
         });
-      }
 
-      totalAmount += product.price * quantity;
+        for (const item of orderItems) {
+            await Product.findByIdAndUpdate(item.product, {
+                $inc: {
+                    stock: -item.quantity
+                }
+            });
+        }
 
-      orderItems.push({
-        product: product._id,
-        quantity
-      });
+        return res.status(201).json({
+            message: "Order placed successfully",
+            order: order
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            message: error.message
+        });
     }
-
-    const order = await Order.create({
-      user: req.user.id,
-      items: orderItems,
-      totalAmount
-    });
-
-    for (const item of orderItems) {
-      await Product.findByIdAndUpdate(item.product, {
-        $inc: { stock: -item.quantity }
-      });
-    }
-
-    res.status(201).json({
-      message: "Order placed successfully",
-      order
-    });
-
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
 });
 
 // GET MY ORDERS
 router.get("/my-orders", protect, async (req, res) => {
-  try {
-    const orders = await Order.find({ user: req.user.id })
-      .populate("items.product");
+    try {
+        const orders = await Order.find({
+            user: req.user.id
+        }).populate("items.product");
 
-    res.json(orders);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+        return res.status(200).json(orders);
+
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
 });
 
 module.exports = router;
